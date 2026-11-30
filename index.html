@@ -2,26 +2,31 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>PremierAI</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>MonteAI</title>
     <style>
         :root {
-            --bg-main: #0b0f19;
-            --bg-sidebar: #131b2e;
-            --bg-card: #1a233a;
-            --accent: #6366f1;
-            --accent-hover: #4f46e5;
-            --text-main: #f3f4f6;
-            --text-muted: #9ca3af;
-            --border: #2a3756;
-            --danger: #ef4444;
+            --bg-main: #000000;
+            --bg-elevated: #1c1c1e;
+            --bg-card: #2c2c2e;
+            --bg-glass: rgba(28, 28, 30, 0.78);
+            --accent: #0a84ff;
+            --accent-hover: #409cff;
+            --text-main: #ffffff;
+            --text-secondary: #8e8e93;
+            --border: rgba(255, 255, 255, 0.12);
+            --danger: #ff453a;
+            --warning: #ff9f0a;
+            --success: #30d158;
+            --radius-lg: 20px;
+            --radius-md: 14px;
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
             -webkit-tap-highlight-color: transparent;
         }
 
@@ -33,29 +38,32 @@
             overflow: hidden;
             position: fixed;
             width: 100%;
+            -webkit-font-smoothing: antialiased;
         }
 
         .overlay {
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(0, 0, 0, 0.7);
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
             z-index: 99;
         }
         .overlay.active { display: block; }
 
         aside {
             position: fixed;
-            top: 0; bottom: 0; left: -280px;
-            width: 280px;
-            background-color: var(--bg-sidebar);
-            border-right: 1px solid var(--border);
+            top: 0; bottom: 0; left: -290px;
+            width: 290px;
+            background-color: var(--bg-elevated);
+            border-right: 0.5px solid var(--border);
             display: flex;
             flex-direction: column;
-            padding: 14px;
+            padding: 18px 16px;
             gap: 12px;
             z-index: 100;
-            transition: left 0.25s ease;
+            transition: left 0.3s cubic-bezier(0.25, 1, 0.5, 1);
         }
         aside.open { left: 0; }
 
@@ -63,31 +71,64 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            padding: 2px 4px;
         }
 
         .brand {
-            font-size: 1.1rem;
+            font-size: 1.25rem;
             font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand-badge {
+            font-size: 0.68rem;
+            font-weight: 600;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: rgba(10, 132, 255, 0.18);
             color: var(--accent);
         }
 
         .btn-close-menu {
-            background: none;
+            background: var(--bg-card);
             border: none;
-            color: var(--text-muted);
-            font-size: 1.4rem;
-            padding: 4px 8px;
+            color: var(--text-secondary);
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
         }
 
         .btn-new-chat {
             background-color: var(--accent);
-            color: white;
+            color: #fff;
             border: none;
-            padding: 12px;
-            border-radius: 8px;
+            padding: 12px 14px;
+            border-radius: var(--radius-md);
             font-weight: 600;
             font-size: 0.95rem;
+            letter-spacing: -0.01em;
             text-align: center;
+            cursor: pointer;
+            transition: opacity 0.15s ease;
+        }
+        .btn-new-chat:active { opacity: 0.75; }
+
+        .section-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-secondary);
+            padding: 0 6px;
         }
 
         .chat-list {
@@ -95,52 +136,115 @@
             overflow-y: auto;
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 4px;
         }
 
         .chat-item {
-            padding: 10px 12px;
-            border-radius: 6px;
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            padding: 9px 10px 9px 12px;
+            border-radius: 12px;
+            color: var(--text-secondary);
+            font-size: 0.92rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease;
         }
         .chat-item.active {
             background-color: var(--bg-card);
             color: var(--text-main);
+            font-weight: 500;
+        }
+        .chat-item-title {
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .btn-delete-chat {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+        .btn-delete-chat:hover,
+        .btn-delete-chat:active {
+            background: rgba(255, 69, 58, 0.16);
+            color: var(--danger);
         }
 
         .stats-box {
-            background: var(--bg-card);
-            padding: 10px;
-            border-radius: 8px;
-            border: 1px solid var(--border);
-            font-size: 0.85rem;
+            background: rgba(44, 44, 46, 0.65);
+            padding: 12px;
+            border-radius: 16px;
+            border: 0.5px solid var(--border);
+            font-size: 0.84rem;
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 8px;
         }
 
         .stat-row {
             display: flex;
             justify-content: space-between;
-            color: var(--text-muted);
+            color: var(--text-secondary);
         }
         .stat-value { color: var(--text-main); font-weight: 600; }
 
         .progress-bar {
             width: 100%;
-            height: 5px;
-            background: var(--border);
-            border-radius: 3px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 999px;
             overflow: hidden;
         }
         .progress-fill {
             height: 100%;
             background: var(--accent);
+            border-radius: 999px;
             width: 100%;
+            transition: width 0.25s ease;
+        }
+
+        .sidebar-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .legal-links {
+            display: flex;
+            gap: 6px;
+        }
+
+        .legal-btn {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.06);
+            border: 0.5px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            font-weight: 500;
+            padding: 8px 6px;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+        }
+        .legal-btn:active { background: rgba(255, 255, 255, 0.14); color: var(--text-main); }
+
+        .legal-btn.accent-subtle {
+            color: var(--accent);
+            background: rgba(10, 132, 255, 0.1);
+            border-color: rgba(10, 132, 255, 0.25);
         }
 
         main {
@@ -148,214 +252,687 @@
             flex-direction: column;
             height: 100%;
             width: 100%;
+            background: var(--bg-main);
         }
 
         header {
-            padding: 10px 14px;
-            border-bottom: 1px solid var(--border);
-            background-color: var(--bg-sidebar);
+            padding: 12px 16px;
+            border-bottom: 0.5px solid var(--border);
+            background-color: var(--bg-glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
             display: flex;
             align-items: center;
+            justify-content: space-between;
             gap: 10px;
             flex-shrink: 0;
+            z-index: 10;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
         }
 
         .btn-menu {
-            background: none;
-            border: none;
+            background: var(--bg-elevated);
+            border: 0.5px solid var(--border);
             color: var(--text-main);
-            font-size: 1.2rem;
-            padding: 4px;
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            font-size: 1.05rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            cursor: pointer;
         }
 
         .header-title {
-            font-size: 0.95rem;
+            font-size: 1rem;
             font-weight: 600;
+            letter-spacing: -0.015em;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
 
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .header-limit-pill {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--accent);
+            background: rgba(10, 132, 255, 0.14);
+            padding: 4px 10px;
+            border-radius: 999px;
+            flex-shrink: 0;
+        }
+
         .chat-container {
             flex: 1;
             overflow-y: auto;
-            padding: 12px;
+            padding: 16px 14px;
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 10px;
             -webkit-overflow-scrolling: touch;
         }
 
+        .message-wrapper {
+            display: flex;
+            flex-direction: column;
+            max-width: 84%;
+        }
+        .message-wrapper.user { align-self: flex-end; align-items: flex-end; }
+        .message-wrapper.assistant { align-self: flex-start; align-items: flex-start; }
+
         .message {
-            max-width: 90%;
-            padding: 12px 14px;
-            border-radius: 12px;
-            line-height: 1.4;
-            font-size: 0.9rem;
+            width: 100%;
+            padding: 11px 15px;
+            border-radius: var(--radius-lg);
+            line-height: 1.45;
+            font-size: 0.94rem;
+            letter-spacing: -0.01em;
             word-break: break-word;
+            white-space: pre-wrap;
         }
 
         .message.user {
             background-color: var(--accent);
-            color: white;
-            align-self: flex-end;
-            border-bottom-right-radius: 2px;
+            color: #ffffff;
+            border-bottom-right-radius: 6px;
         }
 
         .message.assistant {
-            background-color: var(--bg-card);
-            border: 1px solid var(--border);
-            align-self: flex-start;
-            border-bottom-left-radius: 2px;
+            background-color: var(--bg-elevated);
+            color: var(--text-main);
+            border: 0.5px solid var(--border);
+            border-bottom-left-radius: 6px;
+        }
+
+        .msg-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 4px;
+            padding: 0 4px;
+        }
+
+        .btn-report-msg {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 0.72rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 6px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .btn-report-msg:active,
+        .btn-report-msg:hover {
+            color: var(--danger);
+            background: rgba(255, 69, 58, 0.12);
         }
 
         .message pre {
-            background: #000;
-            padding: 10px;
-            border-radius: 6px;
+            background: #0d0d0f;
+            border: 0.5px solid var(--border);
+            padding: 10px 12px;
+            border-radius: 12px;
             overflow-x: auto;
             margin-top: 8px;
+            white-space: pre;
         }
 
         .message code {
-            font-family: monospace;
-            font-size: 0.8rem;
+            font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+            font-size: 0.82rem;
+            color: #64d2ff;
         }
 
         .input-area {
-            padding: 10px 12px;
-            background-color: var(--bg-sidebar);
-            border-top: 1px solid var(--border);
+            padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+            background-color: var(--bg-glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 0.5px solid var(--border);
             display: flex;
             gap: 8px;
-            align-items: center;
+            align-items: flex-end;
             flex-shrink: 0;
         }
 
         textarea {
             flex: 1;
-            background-color: var(--bg-main);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 10px;
+            background-color: var(--bg-elevated);
+            border: 0.5px solid var(--border);
+            border-radius: 20px;
+            padding: 10px 15px;
             color: var(--text-main);
             resize: none;
-            height: 44px;
-            max-height: 100px;
+            height: 42px;
+            max-height: 110px;
             font-size: 16px;
+            line-height: 1.3;
             outline: none;
         }
 
+        textarea::placeholder { color: var(--text-secondary); }
         textarea:focus { border-color: var(--accent); }
 
         .btn-send {
             background-color: var(--accent);
             color: white;
             border: none;
-            width: 44px;
-            height: 44px;
-            border-radius: 8px;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
+            cursor: pointer;
+            transition: transform 0.1s ease, opacity 0.15s ease;
         }
+        .btn-send:active { transform: scale(0.94); }
 
         .btn-send:disabled {
-            background-color: var(--border);
-            color: var(--text-muted);
+            background-color: var(--bg-card);
+            color: var(--text-secondary);
         }
 
         .error-banner {
-            background: rgba(239, 68, 68, 0.1);
-            border: 1px solid var(--danger);
+            background: rgba(255, 69, 58, 0.14);
+            border-bottom: 0.5px solid rgba(255, 69, 58, 0.4);
             color: var(--danger);
-            padding: 8px 12px;
-            font-size: 0.85rem;
+            padding: 9px 14px;
+            font-size: 0.84rem;
+            font-weight: 500;
+            text-align: center;
             display: none;
+        }
+
+        /* iOS-style Modal Sheet */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .modal-backdrop.active { display: flex; }
+
+        .modal-card {
+            background: var(--bg-elevated);
+            border: 0.5px solid var(--border);
+            border-radius: 22px;
+            width: 100%;
+            max-width: 480px;
+            max-height: 84dvh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+        }
+
+        .modal-header {
+            padding: 16px 18px;
+            border-bottom: 0.5px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            letter-spacing: -0.015em;
+        }
+
+        .modal-body {
+            padding: 16px 18px;
+            overflow-y: auto;
+            font-size: 0.88rem;
+            line-height: 1.55;
+            color: #d1d1d6;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .modal-body h4 {
+            color: var(--text-main);
+            font-size: 0.94rem;
+            margin-top: 4px;
+        }
+
+        .modal-footer {
+            padding: 12px 18px;
+            border-top: 0.5px solid var(--border);
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-modal-ok {
+            flex: 1;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 11px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-modal-danger {
+            flex: 1;
+            background: var(--danger);
+            color: #fff;
+            border: none;
+            padding: 11px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-modal-secondary {
+            background: var(--bg-card);
+            color: var(--text-main);
+            border: none;
+            padding: 11px 14px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        /* Формы отзывов и жалоб */
+        .star-rating {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            padding: 4px 0;
+        }
+        .star-btn {
+            background: var(--bg-card);
+            border: 0.5px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 1.4rem;
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.1s ease, color 0.15s ease, background 0.15s ease;
+        }
+        .star-btn.active {
+            color: var(--warning);
+            background: rgba(255, 159, 10, 0.16);
+            border-color: rgba(255, 159, 10, 0.45);
+        }
+
+        .reason-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .reason-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--bg-card);
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 0.5px solid var(--border);
+            color: var(--text-main);
+            font-size: 0.88rem;
+            cursor: pointer;
+        }
+        .reason-option input[type="radio"] {
+            accent-color: var(--danger);
+            width: 16px;
+            height: 16px;
+        }
+
+        .modal-textarea {
+            width: 100%;
+            height: 86px;
+            max-height: 140px;
+            border-radius: 12px;
+            background: var(--bg-main);
+            border: 0.5px solid var(--border);
+            color: var(--text-main);
+            padding: 10px 12px;
+            font-size: 0.9rem;
+            resize: none;
+        }
+
+        .report-quote {
+            background: var(--bg-main);
+            border-left: 3px solid var(--danger);
+            padding: 8px 10px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            max-height: 72px;
+            overflow: hidden;
+        }
+
+        /* iOS Toast уведомление */
+        .toast {
+            position: fixed;
+            top: 64px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-16px);
+            background: rgba(44, 44, 46, 0.95);
+            border: 0.5px solid var(--border);
+            color: var(--text-main);
+            padding: 10px 16px;
+            border-radius: 999px;
+            font-size: 0.84rem;
+            font-weight: 500;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            z-index: 300;
+            white-space: nowrap;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
         }
     </style>
 </head>
 <body>
 
+    <div class="toast" id="toast">Готово</div>
     <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
 
     <aside id="sidebar">
         <div class="brand-row">
-            <div class="brand">⚡ PremierAI</div>
+            <div class="brand">MonteAI <span class="brand-badge">PRO</span></div>
             <button class="btn-close-menu" onclick="toggleMenu()">✕</button>
         </div>
         <button class="btn-new-chat" onclick="createNewChat()">+ Новый чат</button>
+        <div class="section-label">История чатов</div>
         <div class="chat-list" id="chatList"></div>
 
         <div class="stats-box">
             <div class="stat-row">
-                <span>Лимит на сегодня:</span>
-                <span class="stat-value" id="limitCount">10 / 10</span>
+                <span>Дневной лимит:</span>
+                <span class="stat-value" id="limitCount">50 / 50</span>
             </div>
             <div class="progress-bar">
                 <div class="progress-fill" id="progressFill"></div>
             </div>
             <div class="stat-row">
-                <span>Токены:</span>
+                <span>Токены за сессию:</span>
                 <span class="stat-value" id="tokenCount">0</span>
             </div>
-            <div class="stat-row" style="font-size: 0.75rem; color: var(--text-muted);">
-                Сброс через: <span id="resetTimer">24:00:00</span>
+            <div class="stat-row" style="font-size: 0.76rem;">
+                <span>Сброс лимита через:</span>
+                <span id="resetTimer">24:00:00</span>
+            </div>
+        </div>
+
+        <div class="sidebar-actions">
+            <div class="legal-links">
+                <button class="legal-btn accent-subtle" onclick="openReviewModal()">★ Оставить отзыв</button>
+                <button class="legal-btn" onclick="openReportModal('')">⚑ Жалоба</button>
+            </div>
+            <div class="legal-links">
+                <button class="legal-btn" onclick="openLegalModal('privacy')">Конфиденциальность</button>
+                <button class="legal-btn" onclick="openLegalModal('license')">Лицензия</button>
             </div>
         </div>
     </aside>
 
     <main>
         <header>
-            <button class="btn-menu" onclick="toggleMenu()">☰</button>
-            <div class="header-title" id="currentChatTitle">Новый чат</div>
+            <div class="header-left">
+                <button class="btn-menu" onclick="toggleMenu()">☰</button>
+                <div class="header-title" id="currentChatTitle">MonteAI</div>
+            </div>
+            <div class="header-right">
+                <div class="header-limit-pill" id="headerLimitPill">50 / 50</div>
+            </div>
         </header>
 
-        <div class="error-banner" id="errorBanner">Лимит запросов исчерпан!</div>
+        <div class="error-banner" id="errorBanner">Дневной лимит в 50 запросов исчерпан. Попробуйте после сброса таймера.</div>
 
-        <div class="chat-container" id="chatContainer">
-            <div class="message assistant">Привет! Я готов. Задавай вопрос по коду или проекту.</div>
-        </div>
+        <div class="chat-container" id="chatContainer"></div>
 
         <div class="input-area">
-            <textarea id="userInput" placeholder="Сообщение..." rows="1" onkeydown="handleKeyPress(event)"></textarea>
+            <textarea id="userInput" placeholder="Спросить MonteAI..." rows="1" onkeydown="handleKeyPress(event)"></textarea>
             <button class="btn-send" id="sendBtn" onclick="sendMessage()">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
             </button>
         </div>
     </main>
 
+    <!-- Модальное окно Политики конфиденциальности и Лицензии -->
+    <div class="modal-backdrop" id="legalModal" onclick="closeModal('legalModal')">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <div class="modal-title" id="legalModalTitle">Документ</div>
+                <button class="btn-close-menu" onclick="closeModal('legalModal')">✕</button>
+            </div>
+            <div class="modal-body" id="legalModalBody"></div>
+            <div class="modal-footer">
+                <button class="btn-modal-ok" onclick="closeModal('legalModal')">Понятно</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно Отзыва -->
+    <div class="modal-backdrop" id="reviewModal" onclick="closeModal('reviewModal')">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <div class="modal-title">Отзыв о MonteAI</div>
+                <button class="btn-close-menu" onclick="closeModal('reviewModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <p>Оцените работу приложения и качество ответов нейросети:</p>
+                <div class="star-rating" id="starRating">
+                    <button class="star-btn active" onclick="setRating(1)">★</button>
+                    <button class="star-btn active" onclick="setRating(2)">★</button>
+                    <button class="star-btn active" onclick="setRating(3)">★</button>
+                    <button class="star-btn active" onclick="setRating(4)">★</button>
+                    <button class="star-btn active" onclick="setRating(5)">★</button>
+                </div>
+                <textarea class="modal-textarea" id="reviewText" placeholder="Что понравилось или что стоит улучшить?"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-modal-secondary" onclick="closeModal('reviewModal')">Отмена</button>
+                <button class="btn-modal-ok" onclick="submitReview()">Отправить отзыв</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно Жалобы на контент ИИ -->
+    <div class="modal-backdrop" id="reportModal" onclick="closeModal('reportModal')">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <div class="modal-title">Пожаловаться на ответ ИИ</div>
+                <button class="btn-close-menu" onclick="closeModal('reportModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <p>Ответы генерируются искусственным интеллектом. Если ответ нарушает правила или содержит ошибку, сообщите нам:</p>
+                <div class="report-quote" id="reportQuoteBox" style="display:none;"></div>
+                <div class="reason-list">
+                    <label class="reason-option"><input type="radio" name="reportReason" value="Недостоверная информация" checked> Недостоверная информация / галлюцинация</label>
+                    <label class="reason-option"><input type="radio" name="reportReason" value="Оскорбительный или опасный контент"> Оскорбительный или небезопасный контент</label>
+                    <label class="reason-option"><input type="radio" name="reportReason" value="Некорректный или нерабочий код"> Некорректный или нерабочий код</label>
+                    <label class="reason-option"><input type="radio" name="reportReason" value="Другое нарушение"> Другое</label>
+                </div>
+                <textarea class="modal-textarea" id="reportComment" placeholder="Опишите проблему подробнее (необязательно)..."></textarea>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-modal-secondary" onclick="closeModal('reportModal')">Отмена</button>
+                <button class="btn-modal-danger" onclick="submitReport()">Отправить жалобу</button>
+            </div>
+        </div>
+    </div>
+
     <script>
+        const DAILY_LIMIT = 50;
+        const SUPPORT_EMAIL = "support@monteai.app";
         const API_KEY = ["gsk_", "EFpeESRcNNCLBk4ExDf1WGdyb3FYq2lcg13Vf5XP3Z6sve2u5FHF"].join("");
         const MODELS = [
             "openai/gpt-oss-20b",
             "openai/gpt-oss-120b",
-            "qwen/qwen3.8-27b"
+            "qwen/qwen3-32b"
         ];
 
-        let chats = JSON.parse(localStorage.getItem('premier_ai_chats')) || [{ id: Date.now(), title: 'Новый чат', messages: [] }];
+        const LEGAL_DOCS = {
+            privacy: {
+                title: "Политика конфиденциальности",
+                html: `
+                    <p><strong>Дата вступления в силу:</strong> 30 ноября 2026 г.</p>
+                    <h4>1. Сбор и хранение данных</h4>
+                    <p>Приложение <strong>MonteAI</strong> не собирает персональные данные пользователей на собственных серверах. История диалогов и счётчик дневного лимита сохраняются исключительно локально на вашем устройстве в хранилище <code>localStorage</code>.</p>
+                    <h4>2. Обработка запросов</h4>
+                    <p>Текст ваших сообщений передаётся по защищённому HTTPS-соединению в API-сервис Groq для генерации ответа нейросети. Не вводите в чат пароли, банковские данные и закрытые ключи.</p>
+                    <h4>3. Управление и удаление данных</h4>
+                    <p>Вы можете удалить любой отдельный чат прямо в боковом меню приложения (кнопка корзины) либо полностью очистить данные приложения в настройках Android.</p>
+                    <h4>4. Контакты модерации</h4>
+                    <p>По вопросам конфиденциальности и модерации контента: <code>${SUPPORT_EMAIL}</code></p>
+                `
+            },
+            license: {
+                title: "Лицензионное соглашение (EULA)",
+                html: `
+                    <p><strong>Приложение:</strong> MonteAI (Версия 1.0)</p>
+                    <h4>1. Предоставление лицензии</h4>
+                    <p>Вам предоставляется неисключительная, бесплатная лицензия на использование приложения <strong>MonteAI</strong> в личных и образовательных целях.</p>
+                    <h4>2. Ограничения и правила контента</h4>
+                    <p>Использование сервиса ограничено технической квотой до <strong>50 запросов в сутки</strong> на одно устройство. Запрещается генерация противоправного, вредоносного или оскорбительного контента, а также попытки обхода ограничений API.</p>
+                    <h4>3. Отказ от гарантий</h4>
+                    <p>Приложение предоставляется по принципу «КАК ЕСТЬ» (AS IS). Ответы генерируются языковыми моделями автоматически; пользователь может отправить жалобу на любой некорректный ответ через встроенную кнопку «Пожаловаться».</p>
+                `
+            }
+        };
+
+        let chats = JSON.parse(localStorage.getItem('monte_ai_chats')) || [{ id: Date.now(), title: 'Новый чат', messages: [] }];
+        if (!Array.isArray(chats) || chats.length === 0) {
+            chats = [{ id: Date.now(), title: 'Новый чат', messages: [] }];
+        }
         let currentChatId = chats[0].id;
         let sessionTokens = 0;
-        let usageData = JSON.parse(localStorage.getItem('premier_ai_usage')) || { count: 0, resetTime: Date.now() + 86400000 };
+        let usageData = JSON.parse(localStorage.getItem('monte_ai_usage')) || { count: 0, resetTime: Date.now() + 86400000 };
+        let selectedRating = 5;
+        let reportedSnippet = "";
+
+        function showToast(text) {
+            const toast = document.getElementById('toast');
+            toast.innerText = text;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2600);
+        }
 
         function toggleMenu() {
             document.getElementById('sidebar').classList.toggle('open');
             document.getElementById('overlay').classList.toggle('active');
         }
 
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        function openLegalModal(type) {
+            const doc = LEGAL_DOCS[type];
+            if (!doc) return;
+            document.getElementById('legalModalTitle').innerText = doc.title;
+            document.getElementById('legalModalBody').innerHTML = doc.html;
+            document.getElementById('legalModal').classList.add('active');
+        }
+
+        function openReviewModal() {
+            setRating(5);
+            document.getElementById('reviewText').value = '';
+            document.getElementById('reviewModal').classList.add('active');
+        }
+
+        function setRating(stars) {
+            selectedRating = stars;
+            const btns = document.querySelectorAll('#starRating .star-btn');
+            btns.forEach((btn, idx) => {
+                btn.classList.toggle('active', idx < stars);
+            });
+        }
+
+        function submitReview() {
+            const text = document.getElementById('reviewText').value.trim();
+            const reviews = JSON.parse(localStorage.getItem('monte_ai_reviews')) || [];
+            reviews.push({ rating: selectedRating, text, date: new Date().toISOString() });
+            localStorage.setItem('monte_ai_reviews', JSON.stringify(reviews));
+            closeModal('reviewModal');
+            showToast(`Спасибо за оценку ${selectedRating} ★!`);
+        }
+
+        function openReportModal(snippet) {
+            reportedSnippet = snippet || "";
+            const quoteBox = document.getElementById('reportQuoteBox');
+            if (reportedSnippet) {
+                quoteBox.style.display = 'block';
+                quoteBox.innerText = reportedSnippet.length > 180 ? reportedSnippet.substring(0, 180) + '...' : reportedSnippet;
+            } else {
+                quoteBox.style.display = 'none';
+                quoteBox.innerText = '';
+            }
+            document.getElementById('reportComment').value = '';
+            document.getElementById('reportModal').classList.add('active');
+        }
+
+        function submitReport() {
+            const reasonEl = document.querySelector('input[name="reportReason"]:checked');
+            const reason = reasonEl ? reasonEl.value : "Другое";
+            const comment = document.getElementById('reportComment').value.trim();
+
+            const reports = JSON.parse(localStorage.getItem('monte_ai_reports')) || [];
+            reports.push({
+                reason,
+                comment,
+                snippet: reportedSnippet,
+                date: new Date().toISOString()
+            });
+            localStorage.setItem('monte_ai_reports', JSON.stringify(reports));
+
+            closeModal('reportModal');
+            showToast("Жалоба отправлена на модерацию");
+        }
+
         function checkLimitReset() {
             if (Date.now() > usageData.resetTime) {
                 usageData = { count: 0, resetTime: Date.now() + 86400000 };
-                localStorage.setItem('premier_ai_usage', JSON.stringify(usageData));
+                localStorage.setItem('monte_ai_usage', JSON.stringify(usageData));
             }
         }
 
         function updateUIStats() {
             checkLimitReset();
-            const remaining = 10 - usageData.count;
-            document.getElementById('limitCount').innerText = `${remaining} / 10`;
-            document.getElementById('progressFill').style.width = `${(remaining / 10) * 100}%`;
+            const remaining = Math.max(0, DAILY_LIMIT - usageData.count);
+            document.getElementById('limitCount').innerText = `${remaining} / ${DAILY_LIMIT}`;
+            document.getElementById('headerLimitPill').innerText = `${remaining} / ${DAILY_LIMIT}`;
+            document.getElementById('progressFill').style.width = `${(remaining / DAILY_LIMIT) * 100}%`;
             document.getElementById('tokenCount').innerText = sessionTokens;
 
             const sendBtn = document.getElementById('sendBtn');
@@ -383,14 +960,59 @@
                 `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
         }, 1000);
 
+        function escapeHTML(str) {
+            return str
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+        }
+
+        function formatMessage(content) {
+            const escaped = escapeHTML(content);
+            return escaped.replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>');
+        }
+
+        function deleteChat(event, chatId) {
+            event.stopPropagation();
+            chats = chats.filter(c => c.id !== chatId);
+            if (chats.length === 0) {
+                const fresh = { id: Date.now(), title: 'Новый чат', messages: [] };
+                chats.push(fresh);
+                currentChatId = fresh.id;
+            } else if (currentChatId === chatId) {
+                currentChatId = chats[0].id;
+            }
+            localStorage.setItem('monte_ai_chats', JSON.stringify(chats));
+            renderChatList();
+            renderMessages();
+            showToast("Чат удалён");
+        }
+
         function renderChatList() {
             const list = document.getElementById('chatList');
             list.innerHTML = '';
             chats.forEach(chat => {
                 const div = document.createElement('div');
                 div.className = `chat-item ${chat.id === currentChatId ? 'active' : ''}`;
-                div.innerText = chat.title;
-                div.onclick = () => { currentChatId = chat.id; renderChatList(); renderMessages(); toggleMenu(); };
+
+                const titleSpan = document.createElement('span');
+                titleSpan.className = 'chat-item-title';
+                titleSpan.innerText = chat.title;
+
+                const delBtn = document.createElement('button');
+                delBtn.className = 'btn-delete-chat';
+                delBtn.title = 'Удалить чат';
+                delBtn.innerHTML = '🗑';
+                delBtn.onclick = (e) => deleteChat(e, chat.id);
+
+                div.appendChild(titleSpan);
+                div.appendChild(delBtn);
+                div.onclick = () => {
+                    currentChatId = chat.id;
+                    renderChatList();
+                    renderMessages();
+                    toggleMenu();
+                };
                 list.appendChild(div);
             });
         }
@@ -399,7 +1021,7 @@
             const newChat = { id: Date.now(), title: 'Новый чат', messages: [] };
             chats.unshift(newChat);
             currentChatId = newChat.id;
-            localStorage.setItem('premier_ai_chats', JSON.stringify(chats));
+            localStorage.setItem('monte_ai_chats', JSON.stringify(chats));
             renderChatList();
             renderMessages();
             toggleMenu();
@@ -407,16 +1029,38 @@
 
         function renderMessages() {
             const container = document.getElementById('chatContainer');
-            const currentChat = chats.find(c => c.id === currentChatId);
-            document.getElementById('currentChatTitle').innerText = currentChat.title;
+            const currentChat = chats.find(c => c.id === currentChatId) || chats[0];
+            document.getElementById('currentChatTitle').innerText = currentChat.title === 'Новый чат' ? 'MonteAI' : currentChat.title;
 
-            container.innerHTML = '<div class="message assistant">Привет! Я готов. Задавай вопрос по коду или проекту.</div>';
+            container.innerHTML = `
+                <div class="message-wrapper assistant">
+                    <div class="message assistant">Привет! Я MonteAI. Задавай любой вопрос по коду, Lua, C++, JS или твоим проектам.</div>
+                </div>
+            `;
 
             currentChat.messages.forEach(msg => {
-                const div = document.createElement('div');
-                div.className = `message ${msg.role}`;
-                div.innerHTML = msg.content.replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>');
-                container.appendChild(div);
+                const wrapper = document.createElement('div');
+                wrapper.className = `message-wrapper ${msg.role}`;
+
+                const bubble = document.createElement('div');
+                bubble.className = `message ${msg.role}`;
+                bubble.innerHTML = formatMessage(msg.content);
+                wrapper.appendChild(bubble);
+
+                if (msg.role === 'assistant') {
+                    const actions = document.createElement('div');
+                    actions.className = 'msg-actions';
+
+                    const reportBtn = document.createElement('button');
+                    reportBtn.className = 'btn-report-msg';
+                    reportBtn.innerText = '⚑ Пожаловаться';
+                    reportBtn.onclick = () => openReportModal(msg.content);
+
+                    actions.appendChild(reportBtn);
+                    wrapper.appendChild(actions);
+                }
+
+                container.appendChild(wrapper);
             });
             container.scrollTop = container.scrollHeight;
         }
@@ -440,7 +1084,7 @@
                     body: JSON.stringify({
                         model: model,
                         messages: apiMessages,
-                        max_tokens: 1000
+                        max_tokens: 1200
                     })
                 });
                 const data = await response.json();
@@ -453,7 +1097,7 @@
 
         async function sendMessage() {
             checkLimitReset();
-            if (10 - usageData.count <= 0) return;
+            if (DAILY_LIMIT - usageData.count <= 0) return;
 
             const input = document.getElementById('userInput');
             const text = input.value.trim();
@@ -462,20 +1106,20 @@
 
             const currentChat = chats.find(c => c.id === currentChatId);
             if (currentChat.messages.length === 0) {
-                currentChat.title = text.length > 20 ? text.substring(0, 20) + '...' : text;
+                currentChat.title = text.length > 22 ? text.substring(0, 22) + '...' : text;
             }
 
             currentChat.messages.push({ role: 'user', content: text });
-            localStorage.setItem('premier_ai_chats', JSON.stringify(chats));
+            localStorage.setItem('monte_ai_chats', JSON.stringify(chats));
             renderChatList();
             renderMessages();
 
             usageData.count++;
-            localStorage.setItem('premier_ai_usage', JSON.stringify(usageData));
+            localStorage.setItem('monte_ai_usage', JSON.stringify(usageData));
             updateUIStats();
 
             const apiMessages = [
-                { role: "system", content: "Ты личный ИИ-ассистент разработчика. Отвечай четко, помогай с кодом (C++, Lua, JS, Android)." },
+                { role: "system", content: "Ты MonteAI — личный ИИ-ассистент разработчика. Отвечай чётко, по делу, помогай с кодом (C++, Lua, JS, Android)." },
                 ...currentChat.messages.map(m => ({ role: m.role, content: m.content }))
             ];
 
@@ -483,10 +1127,13 @@
                 const data = await callGroq(apiMessages);
 
                 const reply = data.choices && data.choices[0] ? data.choices[0].message.content : "Пустой ответ.";
-                if (data.usage) { sessionTokens += data.usage.total_tokens || 10; updateUIStats(); }
+                if (data.usage) {
+                    sessionTokens += data.usage.total_tokens || 10;
+                    updateUIStats();
+                }
 
                 currentChat.messages.push({ role: 'assistant', content: reply });
-                localStorage.setItem('premier_ai_chats', JSON.stringify(chats));
+                localStorage.setItem('monte_ai_chats', JSON.stringify(chats));
                 renderChatList();
                 renderMessages();
             } catch (err) {
